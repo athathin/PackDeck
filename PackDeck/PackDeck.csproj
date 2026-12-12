@@ -1,0 +1,40 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net10.0-windows</TargetFramework>
+		<RuntimeIdentifier>win-x64</RuntimeIdentifier>
+		<SelfContained>false</SelfContained>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<UseWPF>true</UseWPF>
+		<ApplicationIcon>Assets\icon.ico</ApplicationIcon>
+		<StartupObject>PackDeck.Program</StartupObject>
+		<Version>0.1.0</Version>
+		<PublishSingleFile>true</PublishSingleFile>
+		<IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+		<!-- 7-Zip's engine travels inside the one file and is unpacked next to the program's other parts (AppContext.BaseDirectory) -->
+		<IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+		<DebugType Condition="'$(Configuration)'=='Release'">none</DebugType>
+		<ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+		<TieredPGO>true</TieredPGO>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Squid-Box.SevenZipSharp" Version="1.6.3.25" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Resource Include="Assets\icon.ico" />
+		<Resource Include="Assets\icon-256.png" />
+		<!-- 7-Zip's engine stays a file next to PackDeck.exe (it's loaded by path) -->
+		<None Include="Native\7z.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+		<None Include="Native\7-Zip License.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+		<None Include="Native\7z.sfx" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="PackDeck.Tests" />
+	</ItemGroup>
+
+</Project>

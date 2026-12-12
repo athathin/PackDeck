@@ -1,0 +1,4 @@
+﻿<Solution>
+  <Project Path="PackDeck.Tests/PackDeck.Tests.csproj" />
+  <Project Path="PackDeck/PackDeck.csproj" />
+</Solution>
