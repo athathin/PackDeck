@@ -3,6 +3,13 @@
 What changed in each version of PackDeck. The newest version is always on the
 [releases page](https://github.com/athathin/PackDeck/releases/latest), and PackDeck installs it by itself (Settings › System).
 
+## 0.2.1 (13 Dec 2026)
+
+Fixed:
+- The light theme didn't show after Restart now (or after an update): the restarted PackDeck took the restart's own
+  argument for a right-click command and skipped its colors, while Settings already showed Light.
+- Windows opened from the right-click menu (Extract, Add to archive, ...) use the chosen theme too.
+
 ## 0.2.0 (13 Dec 2026)
 
 New:

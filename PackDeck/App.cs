@@ -17,7 +17,9 @@ internal static class Program
     {
         Updater.Init("PackDeck", Paths.Data, args, enabled: Environment.GetEnvironmentVariable("PACKDECK_DATA") is not { Length: > 0 });
 
-        var command = args.FirstOrDefault(a => a.StartsWith("--", StringComparison.Ordinal))?.ToLowerInvariant();
+        // (the update kit's own "--after-update=" argument, given by a restart, is not a command: a restarted PackDeck opens
+        // its window as usual and loads its colors)
+        var command = args.FirstOrDefault(a => a.StartsWith("--", StringComparison.Ordinal) && !a.StartsWith(Updater.WaitArgument, StringComparison.Ordinal))?.ToLowerInvariant();
         var files = args.Where(a => !a.StartsWith("--", StringComparison.Ordinal)).Select(Full).Where(p => p.Length > 0).ToList();
         switch (command)
         {
@@ -61,7 +63,11 @@ internal sealed class App(string? command, List<string> files) : Application
         // a new version installs first (and restarts as it); otherwise the start goes on
         // (only when PackDeck is opened as a window: a right-click job starts at once)
         if (command is null) Updater.Start(this, e.Args, quiet: false, then: Begin);
-        else Begin();
+        else
+        {
+            Theme.Apply(this);   // (a right-click job's windows in the chosen look too)
+            Begin();
+        }
     }
 
     private void Begin()
