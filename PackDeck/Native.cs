@@ -9,7 +9,7 @@ internal static class Native
     private const int DarkMode = 20;
 
     /// <summary>Windows' dark title bar for a window.</summary>
-    public static void DarkTitleBar(IntPtr window) => Set(window, DarkMode, 1);
+    public static void DarkTitleBar(IntPtr window) => Set(window, DarkMode, DeckUpdates.Theme.TitleBarDark);
 
     private static void Set(IntPtr window, int attribute, int value)
     {

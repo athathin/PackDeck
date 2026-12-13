@@ -10,7 +10,7 @@
 		<UseWPF>true</UseWPF>
 		<ApplicationIcon>Assets\icon.ico</ApplicationIcon>
 		<StartupObject>PackDeck.Program</StartupObject>
-		<Version>0.1.2</Version>
+		<Version>0.2.0</Version>
 		<PublishSingleFile>true</PublishSingleFile>
 		<IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
 		<!-- 7-Zip's engine travels inside the one file and is unpacked next to the program's other parts (AppContext.BaseDirectory) -->
@@ -37,4 +37,8 @@
 		<InternalsVisibleTo Include="PackDeck.Tests" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<!-- the text of the theme, read again with light colors in the light look (Updates/Theme.cs) -->
+		<EmbeddedResource Include="Theme.xaml" LogicalName="Theme.xaml" />
+	</ItemGroup>
 </Project>

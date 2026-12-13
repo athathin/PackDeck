@@ -323,8 +323,10 @@ internal sealed partial class MainWindow : Window
 
     private void OpenSettings()
     {
-        SettingsWindow.ShowFor(this);
-        if (_a is null) ShowHome();
-        else ApplyPreview(Store.Current.ShowPreview);
+        SettingsWindow.ShowFor(this, () =>
+        {
+            if (_a is null) ShowHome();
+            else ApplyPreview(Store.Current.ShowPreview);
+        });
     }
 }
