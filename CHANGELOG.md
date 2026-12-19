@@ -3,6 +3,12 @@
 What changed in each version of PackDeck. The newest version is always on the
 [releases page](https://github.com/athathin/PackDeck/releases/latest), and PackDeck installs it by itself (Settings › System).
 
+## 0.2.2 (19 Dec 2026)
+
+Changed:
+- The theme changes at once: picking Dark, Light or Follow Windows in Settings › Appearance repaints every open window
+  and the title bars straight away, with no restart. Follow Windows also follows Windows while PackDeck runs.
+
 ## 0.2.1 (13 Dec 2026)
 
 Fixed:
