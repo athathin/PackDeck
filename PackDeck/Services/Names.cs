@@ -28,6 +28,7 @@ internal static partial class Names
     /// <summary>True when the name matches the skip list (names, or patterns with * and ?; case ignored).</summary>
     public static bool IsJunk(string name, IReadOnlyList<string>? skip)
     {
+        if (name.StartsWith(".PackDeck-", StringComparison.Ordinal)) return true;   // PackDeck's own working files
         if (skip is null || skip.Count == 0) return false;
         foreach (var raw in skip)
         {

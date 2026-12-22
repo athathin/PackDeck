@@ -688,14 +688,14 @@ internal static class Engine
     }
 
     /// <summary>True when the folder holds something the skip list leaves out.</summary>
-    private static bool HasJunk(string dir, IReadOnlyList<string>? skip) =>
-        skip is { Count: > 0 } && Directory.EnumerateFileSystemEntries(dir, "*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = 0 })
+    private static bool HasJunk(string dir, IReadOnlyList<string>? skip, bool setAside) =>
+        (setAside || skip is { Count: > 0 }) && Directory.EnumerateFileSystemEntries(dir, "*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = 0 })
             .Any(p => Names.IsJunk(Path.GetFileName(p), skip));
 
     /// <summary>Makes a new archive. A single folder keeps its empty folders; on cancel or failure nothing is left behind.</summary>
     public static void Create(CreateOptions o, IProgress<Step>? progress, CancellationToken ct)
     {
-        foreach (var old in Outputs(o.Target)) File.Delete(old);
+        using var old = new Aside(Outputs(o.Target), o.Sources);
         var sfx = o.Format == "exe";
         var target = sfx ? Hidden(Path.GetDirectoryName(o.Target)!, ".7z") : o.Target;
         var c = Compressor(o.Format, o.Level, o.Password, o.HideNames, o.ZipCrypto, progress, ct);
@@ -703,7 +703,7 @@ internal static class Engine
         try
         {
             progress?.Report(new Step(null, "Looking at the files…"));
-            if (o.Sources.Count == 1 && Directory.Exists(o.Sources[0]) && Path.GetFileName(o.Sources[0].TrimEnd('\\')).Length > 0 && !HasJunk(o.Sources[0], o.Skip))
+            if (o.Sources.Count == 1 && Directory.Exists(o.Sources[0]) && Path.GetFileName(o.Sources[0].TrimEnd('\\')).Length > 0 && !HasJunk(o.Sources[0], o.Skip, old.Any))
                 c.CompressDirectory(o.Sources[0].TrimEnd('\\'), target, o.Password ?? "");
             else
             {
@@ -713,6 +713,7 @@ internal static class Engine
             }
             ct.ThrowIfCancellationRequested();
             if (sfx) MakeSfx(target, o.Target);
+            old.Done();
         }
         catch
         {
@@ -767,6 +768,54 @@ internal static class Engine
         foreach (var part in Outputs(target).ToList()) try { File.Delete(part); } catch { }
     }
 
+    /// <summary>
+    /// The files a new archive replaces, kept under hidden names next to it until it is whole: <see cref="Done"/> deletes them,
+    /// anything else (an error, Cancel) puts them back. Dispose it after the unfinished new files are gone.
+    /// </summary>
+    private sealed class Aside : IDisposable
+    {
+        private readonly List<(string From, string To)> _moved = [];
+
+        public bool Any => _moved.Count > 0;
+
+        public Aside(IEnumerable<string> files, IEnumerable<string> sources)
+        {
+            var list = files.ToList();
+            if (list.FirstOrDefault(f => sources.Any(s => string.Equals(Path.GetFullPath(s), Path.GetFullPath(f), StringComparison.OrdinalIgnoreCase))) is { } self)
+                throw new IOException($"\"{Path.GetFileName(self)}\" is one of the files being packed, so it can't be replaced by the new archive. Pick another name.");
+            try
+            {
+                foreach (var f in list)
+                {
+                    var to = Hidden(Path.GetDirectoryName(f)!, ".old");
+                    File.Move(f, to);
+                    _moved.Add((f, to));
+                }
+            }
+            catch
+            {
+                Dispose();
+                throw;
+            }
+        }
+
+        public void Done()
+        {
+            foreach (var (_, to) in _moved)
+                try { File.SetAttributes(to, FileAttributes.Normal); File.Delete(to); }
+                catch (Exception e) { Log.Write(e, "Replaced " + to); }
+            _moved.Clear();
+        }
+
+        public void Dispose()
+        {
+            foreach (var (from, to) in _moved)
+                try { File.Move(to, from); }
+                catch (Exception e) { Log.Write(e, "Put back " + from); }
+            _moved.Clear();
+        }
+    }
+
     /// <summary>The archive and its parts when split ("x.7z", "x.7z.001", "x.7z.002"…).</summary>
     public static IEnumerable<string> Outputs(string target)
     {
@@ -785,7 +834,7 @@ internal static class Engine
     /// </summary>
     public static void Convert(Archive a, CreateOptions o, IProgress<Step>? progress, CancellationToken ct)
     {
-        foreach (var old in Outputs(o.Target)) File.Delete(old);
+        using var old = new Aside(Outputs(o.Target), [a.Path, .. a.Volumes]);
         var work = Hidden(Path.GetDirectoryName(o.Target)!);
         try
         {
@@ -794,6 +843,7 @@ internal static class Engine
             progress?.Report(new Step(null, "Packing again…"));
             PackContents(files, o.Target, o.Format, o.Level, o.Password, o.HideNames, o.ZipCrypto, progress, ct, o.VolumeSize);
             ct.ThrowIfCancellationRequested();
+            old.Done();
         }
         catch
         {
@@ -1046,8 +1096,22 @@ internal static class Engine
                     }
                 }
             }
-            foreach (var old in a.Volumes) File.Delete(old);
-            foreach (var part in parts) File.Move(part, part[..^4]);
+            var placed = new List<string>();
+            using var old = new Aside(a.Volumes, []);
+            try
+            {
+                foreach (var part in parts)
+                {
+                    File.Move(part, part[..^4]);
+                    placed.Add(part[..^4]);
+                }
+                old.Done();
+            }
+            catch
+            {
+                foreach (var p in placed) try { File.Delete(p); } catch { }
+                throw;
+            }
             return;
         }
         Replace(working, a.Path);

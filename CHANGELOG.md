@@ -3,6 +3,15 @@
 What changed in each version of PackDeck. The newest version is always on the
 [releases page](https://github.com/athathin/PackDeck/releases/latest), and PackDeck installs it by itself (Settings › System).
 
+## 0.2.4 (22 Dec 2026)
+
+Fixed:
+- Making or converting an archive over an existing one keeps the old one until the new one is finished: after Cancel or an
+  error it is still there. An archive can no longer be replaced by one it is itself packed into.
+- Changing a split archive keeps its old parts until all the new ones are in place.
+- An update whose download stalls no longer keeps PackDeck from opening: after 30 seconds without any data it gives up, PackDeck starts
+  as it is, and the update is tried again later.
+
 ## 0.2.3 (19 Dec 2026)
 
 Fixed:
