@@ -3,6 +3,12 @@
 What changed in each version of PackDeck. The newest version is always on the
 [releases page](https://github.com/athathin/PackDeck/releases/latest), and PackDeck installs it by itself (Settings › System).
 
+## 0.2.6 (24 Dec 2026)
+
+Security:
+- Updates are only installed when they carry the developer's signature. A file that somebody else puts on PackDeck's GitHub page is never
+  installed; Settings › System then says so.
+
 ## 0.2.5 (23 Dec 2026)
 
 New:
