@@ -20,16 +20,18 @@ internal static class Native
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
 
-    /// <summary>Moves files to the Recycle Bin (no questions, no progress window); true when Windows did it.</summary>
+    /// <summary>Moves files to the Recycle Bin (no progress window; Windows asks only if it can't keep one there); true when they
+    /// went, false when they stay (in use, or a drive without a Recycle Bin).</summary>
     public static bool Recycle(IEnumerable<string> paths)
     {
         var list = paths.Where(p => File.Exists(p) || Directory.Exists(p)).ToList();
         if (list.Count == 0) return true;
+        if (list.Any(p => DeckUpdates.RecycleBin.WhyNot(p) is not null)) return false;   // Windows would delete them for good
         var op = new FileOp
         {
             Func = 3,   // FO_DELETE
             From = string.Join('\0', list) + "\0\0",
-            Flags = 0x40 | 0x10 | 0x04 | 0x400   // ALLOWUNDO | NOCONFIRMATION | SILENT | NOERRORUI
+            Flags = 0x40 | 0x10 | 0x04 | 0x400 | 0x4000   // ALLOWUNDO | NOCONFIRMATION | SILENT | NOERRORUI | WANTNUKEWARNING
         };
         try { return SHFileOperation(ref op) == 0 && !op.Aborted && list.All(p => !File.Exists(p) && !Directory.Exists(p)); }
         catch { return false; }

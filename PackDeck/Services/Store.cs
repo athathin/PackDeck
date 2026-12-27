@@ -51,10 +51,8 @@ internal static class Vault
         {
             try
             {
-                if (!File.Exists(Paths.Passwords)) return [];
-                var plain = System.Security.Cryptography.ProtectedData.Unprotect(File.ReadAllBytes(Paths.Passwords), Entropy,
-                    System.Security.Cryptography.DataProtectionScope.CurrentUser);
-                return JsonSerializer.Deserialize<List<string>>(plain) ?? [];
+                return DeckUpdates.SafeFile.Load(Paths.Passwords, f => JsonSerializer.Deserialize<List<string>>(
+                    System.Security.Cryptography.ProtectedData.Unprotect(File.ReadAllBytes(f), Entropy, System.Security.Cryptography.DataProtectionScope.CurrentUser))) ?? [];
             }
             catch (Exception e) { Log.Write(e, "Passwords"); return []; }
         }
@@ -171,7 +169,7 @@ internal static class Store
         try
         {
             if (File.Exists(Paths.Settings))
-                return JsonSerializer.Deserialize<Settings>(File.ReadAllText(Paths.Settings)) ?? new Settings();
+                return DeckUpdates.SafeFile.Load(Paths.Settings, f => JsonSerializer.Deserialize<Settings>(File.ReadAllText(f))) ?? new Settings();
         }
         catch (Exception e) { Log.Write(e, "Settings"); }
         return new Settings();

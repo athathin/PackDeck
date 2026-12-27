@@ -1147,8 +1147,30 @@ internal static class Engine
 
     private static void Remove(string dir)
     {
-        try { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
-        catch (Exception e) { Log.Write(e, "Cleanup " + dir); }
+        for (var again = false; ; again = true)
+        {
+            try
+            {
+                if (Directory.Exists(dir)) Directory.Delete(dir, true);
+                return;
+            }
+            catch (Exception e) when (!again && e is IOException or UnauthorizedAccessException)
+            {
+                // SevenZipSharp leaves the file it failed on open: let it be collected; read-only files don't go either
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                try
+                {
+                    foreach (var f in new DirectoryInfo(dir).EnumerateFiles("*", SearchOption.AllDirectories).Where(f => f.IsReadOnly)) f.IsReadOnly = false;
+                }
+                catch (Exception x) when (x is IOException or UnauthorizedAccessException) { }
+            }
+            catch (Exception e)
+            {
+                Log.Write(e, "Cleanup " + dir);
+                return;
+            }
+        }
     }
 
     /// <summary>A stream that throws the bytes away and counts them (testing, password checks).</summary>

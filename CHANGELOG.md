@@ -3,10 +3,14 @@
 What changed in each version of PackDeck. The newest version is always on the
 [releases page](https://github.com/athathin/PackDeck/releases/latest), and PackDeck installs it by itself (Settings › System).
 
-## Next
+## 0.2.7 (27 Dec 2026)
 
 New:
 - Folders and "Show in folder" open in the program you use for folders, if that isn't File Explorer.
+
+Fixed:
+- A settings or data file that another program holds open for a moment no longer makes PackDeck start empty, and a damaged one is kept as a copy.
+- An archive is kept when its drive has no Recycle Bin, and temporary folders are cleared after a wrong password.
 
 ## 0.2.6 (24 Dec 2026)
 

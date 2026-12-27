@@ -147,7 +147,7 @@ internal static class Jobs
             return false;
         }
         if (Native.Recycle(a.Volumes)) return true;
-        Dialog.Tell(owner, "The archive was kept", $"Windows didn't move {a.Name} to the Recycle Bin (another program may be using it).");
+        Dialog.Tell(owner, "The archive was kept", DeckUpdates.RecycleBin.WhyNot(a.Path) is { } why ? $"{a.Name} wasn't deleted. {why}" : $"Windows didn't move {a.Name} to the Recycle Bin (another program may be using it).");
         return false;
     }
 
