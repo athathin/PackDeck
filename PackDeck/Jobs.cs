@@ -134,7 +134,7 @@ internal static class Jobs
             if (choice?.DeleteAfter == true && RecycleAfter(owner, a, result)) recycled.Add(a.Name);
         }
         var openAfter = choice?.OpenAfter ?? (where == Where.OwnFolder && Store.Current.OpenFolderAfterExtract);
-        if (openAfter && done.Count == 1) ShowInExplorer(done[0]);
+        if (openAfter && done.Count == 1) ShowInFolder(done[0]);
         else if (openAfter && done.Count > 1) OpenFolder(choice?.Folder ?? Path.GetDirectoryName(archives[0])!);
     }
 
@@ -365,10 +365,10 @@ internal static class Jobs
                 Dialog.Tell(owner, "Couldn't save " + a.Name, Friendly(e) + "\n\nThe original wasn't changed.");
             }
         }
-        if (made.Count > 0 && Dialog.Offer(owner, made.Count == 1 ? "Saved" : "All saved", string.Join("\n", notes), open is not null && made.Count == 1 ? "Open it" : "Show in Explorer"))
+        if (made.Count > 0 && Dialog.Offer(owner, made.Count == 1 ? "Saved" : "All saved", string.Join("\n", notes), open is not null && made.Count == 1 ? "Open it" : "Show in folder"))
         {
             if (open is not null && made.Count == 1) open(made[0]);
-            else ShowInExplorer(made[0]);
+            else ShowInFolder(made[0]);
         }
         return made;
     }
@@ -577,13 +577,13 @@ internal static class Jobs
         catch (Exception e) { Log.Write(e, "Open folder " + folder); }
     }
 
-    /// <summary>Opens Explorer on a file or folder's folder with it selected.</summary>
-    public static void ShowInExplorer(string path)
+    /// <summary>Opens a file or folder's folder with it selected.</summary>
+    public static void ShowInFolder(string path)
     {
         try
         {
             if (Directory.Exists(path) && Path.GetDirectoryName(path) is null) { OpenFolder(path); return; }
-            Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = true });
+            DeckUpdates.FolderWindow.Show(path);
         }
         catch (Exception e) { Log.Write(e, "Show " + path); }
     }
@@ -594,7 +594,7 @@ internal static class Jobs
         catch (Exception e)
         {
             Log.Write(e, "Open " + path);
-            ShowInExplorer(path);
+            ShowInFolder(path);
         }
     }
 }

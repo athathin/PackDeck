@@ -15,6 +15,7 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        if (FolderWindow.Asked(args)) return 0;
         Updater.Init("PackDeck", Paths.Data, args, enabled: Environment.GetEnvironmentVariable("PACKDECK_DATA") is not { Length: > 0 });
 
         // (the update kit's own "--after-update=" argument, given by a restart, is not a command: a restarted PackDeck opens

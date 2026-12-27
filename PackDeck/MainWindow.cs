@@ -272,9 +272,9 @@ internal sealed partial class MainWindow : Window
     private void Pack(IReadOnlyList<string> sources)
     {
         if (Jobs.Pack(this, sources, null) is { } made && Dialog.Choose(this, "Archive made",
-                $"\"{Path.GetFileName(made)}\" is ready in {Path.GetDirectoryName(made)}.", "Show in Explorer", "Open it") is var pick and >= 0)
+                $"\"{Path.GetFileName(made)}\" is ready in {Path.GetDirectoryName(made)}.", "Show in folder", "Open it") is var pick and >= 0)
         {
-            if (pick == 0) Jobs.ShowInExplorer(made);
+            if (pick == 0) Jobs.ShowInFolder(made);
             else Load(made);
         }
     }

@@ -508,7 +508,7 @@ internal sealed partial class MainWindow
         Existing? rule = choice.Rule;
         var result = Jobs.ExtractInto(this, _a, all ? null : chosen, all ? "" : Prefix, dest, ref rule);
         if (result is null) return;
-        if (choice.OpenAfter) Jobs.ShowInExplorer(result.TopLevel.Count == 1 ? result.TopLevel[0] : dest);
+        if (choice.OpenAfter) Jobs.ShowInFolder(result.TopLevel.Count == 1 ? result.TopLevel[0] : dest);
         // the archive went to the Recycle Bin: back to the start screen
         if (all && choice.DeleteAfter && Jobs.RecycleAfter(this, _a, result)) { StopWatching(); ShowHome(); }
     }
@@ -519,7 +519,7 @@ internal sealed partial class MainWindow
         var dest = Jobs.OwnFolder(_a, Path.GetDirectoryName(_a.Path)!);
         Existing? rule = null;
         var result = Jobs.ExtractInto(this, _a, null, "", dest, ref rule);
-        if (result is not null && Store.Current.OpenFolderAfterExtract) Jobs.ShowInExplorer(result.TopLevel.Count == 1 ? result.TopLevel[0] : dest);
+        if (result is not null && Store.Current.OpenFolderAfterExtract) Jobs.ShowInFolder(result.TopLevel.Count == 1 ? result.TopLevel[0] : dest);
     }
 
     private void ExtractSelectedHere()
@@ -530,7 +530,7 @@ internal sealed partial class MainWindow
         var dest = Path.GetDirectoryName(_a.Path)!;
         Existing? rule = null;
         var result = Jobs.ExtractInto(this, _a, chosen, Prefix, dest, ref rule);
-        if (result is not null && Store.Current.OpenFolderAfterExtract && result.TopLevel.Count > 0) Jobs.ShowInExplorer(result.TopLevel[0]);
+        if (result is not null && Store.Current.OpenFolderAfterExtract && result.TopLevel.Count > 0) Jobs.ShowInFolder(result.TopLevel[0]);
     }
 
     private void TestArchive()
